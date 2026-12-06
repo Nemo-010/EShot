@@ -1,0 +1,31 @@
+#!/bin/sh
+# EShot's launcher (scripts/linux/eshot-launcher + runtime-common.sh) cannot
+# run from inside the AppImage, so this reproduces the platform selection it
+# makes: KDE and GNOME Wayland capture through one XWayland canvas, because
+# native Wayland cannot place pinned images or the recording frame. KDE can
+# still opt into native per-output surfaces with ESHOT_CAPTURE_BACKEND=wayland.
+
+_desktop=$(printf '%s' "${XDG_CURRENT_DESKTOP:-${XDG_SESSION_DESKTOP:-}}" | tr '[:upper:]' '[:lower:]')
+_session=$(printf '%s' "${XDG_SESSION_TYPE:-}" | tr '[:upper:]' '[:lower:]')
+
+if [ "$_session" = wayland ]; then
+	case "$_desktop" in
+		*gnome*|*ubuntu*)
+			export QT_QPA_PLATFORM='xcb;wayland'
+			export ESHOT_WAYLAND_XWAYLAND_OVERLAY=1
+			;;
+		*kde*|*plasma*)
+			if [ "${ESHOT_CAPTURE_BACKEND:-}" = wayland ]; then
+				export QT_QPA_PLATFORM=wayland
+				export ESHOT_WAYLAND_XWAYLAND_OVERLAY=0
+			else
+				export QT_QPA_PLATFORM='xcb;wayland'
+				export ESHOT_WAYLAND_XWAYLAND_OVERLAY=1
+			fi
+			;;
+	esac
+fi
+
+# keep the session manager from restoring a second copy at login, as the
+# upstream launcher does
+unset SESSION_MANAGER
