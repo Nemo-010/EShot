@@ -37,6 +37,9 @@ cp /usr/share/tessdata/eng.traineddata \
 # selection it does is replicated with a hook
 cp ./appimage/eshot-platform.hook ./AppDir/bin/05-eshot-platform.hook
 
+# the first-run wizard has nothing to install here, so skip it entirely
+cp ./appimage/no-first-run-wizard.hook ./AppDir/bin/05-no-first-run-wizard.hook
+
 quick-sharun --make-appimage
 quick-sharun --test ./dist/*.AppImage
 

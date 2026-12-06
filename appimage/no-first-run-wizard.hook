@@ -1,0 +1,24 @@
+#!/bin/sh
+# EShot's first-run wizard installs FFmpeg, GStreamer, PipeWire, Tesseract and
+# the OCR language data through the distro package manager, and offers to copy
+# the AppImage into ~/.local/opt so it can update that copy. All of those are
+# bundled here and updates come from self-updater.hook, so the wizard would
+# only offer to install a second copy of the app. Preset the completion flag so
+# the AppImage starts as the application instead of as a setup wizard.
+#
+# Written only when absent, so a value the user set on purpose is left alone.
+
+_settings=$CONFIGDIR/EShot/EShot.conf
+
+if [ -f "$_settings" ] && grep -q '^linuxSetupCompleted=' "$_settings"; then
+	return 0
+fi
+
+mkdir -p "$CONFIGDIR/EShot"
+
+if [ -f "$_settings" ] && grep -q '^\[General\]' "$_settings"; then
+	awk '{ print } /^\[General\]/ && !done { print "linuxSetupCompleted=true"; done = 1 }' \
+		"$_settings" > "$_settings.new" && mv "$_settings.new" "$_settings"
+else
+	printf '[General]\nlinuxSetupCompleted=true\n' >> "$_settings"
+fi
